@@ -1,0 +1,85 @@
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text } from "@react-three/drei";
+import * as THREE from "three";
+
+interface PortalProps {
+  position: [number, number, number];
+  title: string;
+  color?: string;
+  onClick?: () => void;
+}
+
+export default function Portal({
+  position,
+  title,
+  color = "#a855f7",
+  onClick,
+}: PortalProps) {
+  const groupRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y += delta * 0.25;
+    }
+
+    if (coreRef.current) {
+      const pulse = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.08;
+      coreRef.current.scale.set(pulse, pulse, pulse);
+    }
+  });
+
+  return (
+    <group position={position}>
+      <group ref={groupRef}>
+        <mesh
+          rotation={[Math.PI / 2, 0, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            onClick?.();
+          }}
+        >
+          <torusGeometry args={[1.15, 0.075, 16, 80]} />
+          <meshStandardMaterial
+            color={color}
+            emissive={color}
+            emissiveIntensity={3}
+            metalness={0.7}
+            roughness={0.2}
+          />
+        </mesh>
+
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.92, 0.025, 12, 80]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+      </group>
+
+     <mesh
+  ref={coreRef}
+  rotation={[Math.PI / 2, 0, 0]}
+>
+  <circleGeometry args={[0.85, 64]} />
+      </mesh>
+
+      <pointLight
+        color={color}
+        intensity={3}
+        distance={5}
+      />
+
+      <Text
+        position={[0, 1.65, 0]}
+        fontSize={0.27}
+        color="#ffffff"
+        anchorX="center"
+        anchorY="middle"
+        outlineWidth={0.015}
+        outlineColor={color}
+      >
+        {title}
+      </Text>
+    </group>
+  );
+}

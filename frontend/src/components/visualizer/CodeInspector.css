@@ -1,0 +1,80 @@
+
+.code-inspector {
+  background: #101A15;
+  border: 1px solid #24352B;
+  border-radius: 18px;
+  padding: 20px;
+  color: #E9FFF1;
+  min-width: 0;
+}
+
+.inspector-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.inspector-header h3 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.language-badge {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #67F5A5;
+  background: #193526;
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+
+.code-window {
+  background: #080D0B;
+  border: 1px solid #24352B;
+  border-radius: 12px;
+  padding: 12px 0;
+  overflow-x: auto;
+}
+
+.code-line {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 12px;
+  gap: 14px;
+  border-left: 3px solid transparent;
+  white-space: pre;
+  transition: background 180ms ease;
+}
+
+.code-line.active {
+  background: #183D2A;
+  border-left-color: #67F5A5;
+}
+
+.line-number {
+  min-width: 16px;
+  color: #587264;
+  font-size: 11px;
+  font-family: monospace;
+  text-align: right;
+}
+
+.code-line code {
+  color: #A8BCAF;
+  font-size: 11px;
+  font-family: "Consolas", monospace;
+}
+
+.code-line.active code {
+  color: #67F5A5;
+}
+
+.execution-marker {
+  color: #67F5A5;
+  font-size: 9px;
+  margin-left: auto;
+}

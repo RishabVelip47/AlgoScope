@@ -1,0 +1,81 @@
+
+.variable-inspector {
+  background: #101A15;
+  border: 1px solid #24352B;
+  border-radius: 18px;
+  padding: 20px;
+  color: #E9FFF1;
+}
+
+.variable-count {
+  color: #67F5A5;
+  background: #193526;
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.variable-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.variable-card {
+  position: relative;
+  background: #080D0B;
+  border: 1px solid #24352B;
+  border-radius: 11px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  transition: border-color 200ms ease;
+}
+
+.variable-card:hover {
+  border-color: #67F5A5;
+}
+
+.variable-name {
+  color: #8FA99A;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.variable-value {
+  color: #67F5A5;
+  font-size: 23px;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+.variable-type {
+  color: #587264;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.variables-empty {
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.variables-empty p {
+  color: #C5D9CC;
+  font-size: 13px;
+}
+
+.variables-empty span {
+  color: #789384;
+  font-size: 11px;
+}
+
+@media (max-width: 400px) {
+  .variable-grid {
+    grid-template-columns: 1fr;
+  }
+}

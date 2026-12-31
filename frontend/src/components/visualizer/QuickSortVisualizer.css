@@ -1,0 +1,251 @@
+.quick-visualizer {
+  width: 100%;
+  padding: 24px;
+  border: 1px solid #24352b;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #101a15, #0c1410);
+  color: #e8f5ed;
+  overflow: hidden;
+}
+
+.quick-visualizer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.quick-eyebrow {
+  color: #67f5a5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.quick-visualizer-header h2 {
+  margin: 7px 0;
+  font-size: 21px;
+}
+
+.quick-visualizer-header p {
+  color: #82978a;
+  font-size: 13px;
+  margin: 0;
+}
+
+.quick-pivot-info {
+  min-width: 95px;
+  padding: 12px 18px;
+  text-align: center;
+  border: 1px solid #67f5a544;
+  border-radius: 12px;
+  background: #67f5a510;
+}
+
+.quick-pivot-info span,
+.quick-detail span {
+  display: block;
+  color: #82978a;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.quick-pivot-info strong {
+  color: #67f5a5;
+  font-size: 25px;
+}
+
+.quick-array-container {
+  padding: 25px 10px;
+  overflow-x: auto;
+}
+
+.quick-array {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: max-content;
+}
+
+.quick-array-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+}
+
+.quick-cell {
+  width: 48px;
+  height: 65px;
+  border: 1px solid #304438;
+  border-radius: 10px;
+  background: #18251d;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  transition: all 220ms ease;
+}
+
+.quick-cell-value {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.quick-cell-index {
+  color: #789080;
+  font-size: 10px;
+}
+
+.quick-cell.pivot {
+  background: #49331c;
+  border-color: #ffb45e;
+  color: #ffb45e;
+  box-shadow: 0 0 18px #ffb45e33;
+  transform: translateY(-5px);
+}
+
+.quick-cell.pivot-placed {
+  background: #17432b;
+  border-color: #67f5a5;
+  color: #67f5a5;
+  box-shadow: 0 0 18px #67f5a533;
+}
+
+.quick-cell.current {
+  background: #123b4b;
+  border-color: #42c8ff;
+  color: #42c8ff;
+  transform: translateY(-4px);
+}
+
+.quick-cell.smaller {
+  background: #153526;
+  border-color: #67f5a5;
+  color: #67f5a5;
+}
+
+.quick-cell.greater {
+  background: #392b20;
+  border-color: #ffb45e;
+  color: #ffb45e;
+}
+
+.quick-cell.unprocessed {
+  background: #18251d;
+  border-color: #304438;
+}
+
+.quick-cell.inactive {
+  opacity: 0.3;
+}
+
+.quick-pointer-labels {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  min-height: 25px;
+  margin-top: 8px;
+}
+
+.quick-pointer {
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.quick-pointer-i {
+  background: #67f5a5;
+  color: #08120c;
+}
+
+.quick-pointer-j {
+  background: #42c8ff;
+  color: #08120c;
+}
+
+.quick-pointer-p {
+  background: #ffb45e;
+  color: #171008;
+}
+
+.quick-partition-details {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.quick-detail {
+  padding: 13px;
+  border: 1px solid #24352b;
+  border-radius: 10px;
+  background: #0b130e;
+}
+
+.quick-detail strong {
+  font-size: 17px;
+  color: #67f5a5;
+}
+
+.quick-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 24px;
+}
+
+.quick-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #9aada0;
+  font-size: 11px;
+}
+
+.quick-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend-pivot { background: #ffb45e; }
+.legend-current { background: #42c8ff; }
+.legend-smaller { background: #67f5a5; }
+.legend-greater { background: #ffb45e; }
+.legend-unprocessed { background: #304438; }
+.legend-inactive { background: #526057; }
+
+.quick-explanation {
+  margin-top: 22px;
+  padding: 15px;
+  border: 1px solid #24352b;
+  border-left: 3px solid #67f5a5;
+  border-radius: 9px;
+  background: #67f5a508;
+  color: #b5c9bb;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 650px) {
+  .quick-visualizer {
+    padding: 16px;
+  }
+
+  .quick-visualizer-header {
+    align-items: flex-start;
+  }
+
+  .quick-partition-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quick-array {
+    justify-content: flex-start;
+  }
+}

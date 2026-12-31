@@ -1,0 +1,145 @@
+
+.simulation-controls {
+  background: #101A15;
+  border: 1px solid #24352B;
+  border-radius: 18px;
+  padding: 22px;
+  color: #E9FFF1;
+}
+
+.controls-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.controls-heading h3 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.control-status {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #A8BCAF;
+  background: #192820;
+  padding: 7px 11px;
+  border-radius: 20px;
+}
+
+.control-status.playing {
+  color: #67F5A5;
+}
+
+.control-status.completed {
+  color: #67F5A5;
+}
+
+.playback-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 28px 0;
+}
+
+.control-button,
+.main-play-button {
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+
+.control-button {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #192820;
+  color: #A8BCAF;
+}
+
+.control-button:hover:not(:disabled) {
+  background: #294936;
+  color: #67F5A5;
+  transform: translateY(-2px);
+}
+
+.control-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.main-play-button {
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: #67F5A5;
+  color: #080D0B;
+  box-shadow: 0 0 20px #67F5A533;
+}
+
+.main-play-button:hover:not(:disabled) {
+  transform: scale(1.08);
+  box-shadow: 0 0 25px #67F5A577;
+}
+
+.main-play-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.progress-section {
+  margin-bottom: 22px;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #8FA99A;
+  font-size: 10px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 6px;
+  background: #26382D;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #35B978, #67F5A5);
+  border-radius: 20px;
+  transition: width 250ms ease;
+}
+
+.speed-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #24352B;
+  padding-top: 17px;
+}
+
+.speed-section label {
+  color: #A8BCAF;
+  font-size: 12px;
+}
+
+.speed-section select {
+  background: #192820;
+  border: 1px solid #294936;
+  color: #67F5A5;
+  border-radius: 9px;
+  padding: 9px 13px;
+  outline: none;
+  cursor: pointer;
+}

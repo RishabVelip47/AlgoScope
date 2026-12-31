@@ -1,0 +1,186 @@
+
+.array-input-panel {
+  background: #101A15;
+  border: 1px solid #24352B;
+  border-radius: 18px;
+  padding: 20px;
+  color: #E9FFF1;
+  margin-bottom: 18px;
+}
+
+.array-input-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.array-input-heading h3 {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+
+.input-limit {
+  font-size: 9px;
+  color: #67F5A5;
+  background: #193526;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-weight: 800;
+}
+
+.array-input-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.array-input-controls input {
+  flex: 1;
+  min-width: 0;
+  background: #080D0B;
+  color: #E9FFF1;
+  border: 1px solid #24352B;
+  border-radius: 10px;
+  padding: 13px;
+  outline: none;
+}
+
+.array-input-controls input:focus {
+  border-color: #67F5A5;
+}
+
+.array-input-controls button,
+.array-input-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #294535;
+  border-radius: 9px;
+  padding: 11px 14px;
+  background: #193526;
+  color: #67F5A5;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+  transition: 180ms ease;
+}
+
+.array-input-controls button:hover,
+.array-input-actions button:hover {
+  background: #245338;
+  border-color: #67F5A5;
+}
+
+.array-input-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.array-input-actions button {
+  background: #080D0B;
+  color: #A8BCAF;
+}
+
+.array-input-error {
+  color: #FF8585;
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+@media (max-width: 600px) {
+  .array-input-controls {
+    flex-direction: column;
+  }
+
+  .array-input-controls button {
+    min-height: 42px;
+  }
+}
+.array-input-hint {
+  color: #789384;
+  font-size: 11px;
+  margin: 12px 0 0;
+}
+
+.array-editor {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  background: #080D0B;
+  color: #E9FFF1;
+  border: 1px solid #24352B;
+  border-radius: 10px;
+  padding: 14px;
+  outline: none;
+  font-family: "Consolas", monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  box-sizing: border-box;
+}
+
+.array-editor:focus {
+  border-color: #67F5A5;
+  box-shadow: 0 0 0 2px #67f5a51a;
+}
+
+.array-editor-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  color: #789384;
+  font-size: 10px;
+}
+
+.array-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 12px;
+  margin-top: 10px;
+  min-height: 45px;
+  background: #080D0B;
+  border: 1px solid #24352B;
+  border-radius: 10px;
+}
+
+.array-preview-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #193526;
+  color: #67F5A5;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.array-preview-placeholder {
+  color: #587264;
+  font-size: 11px;
+  align-self: center;
+}
+
+.array-input-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.array-input-controls button {
+  flex: 1;
+  min-width: 110px;
+}
+
+@media (max-width: 600px) {
+  .array-input-controls button {
+    flex: 1 1 100%;
+  }
+}
