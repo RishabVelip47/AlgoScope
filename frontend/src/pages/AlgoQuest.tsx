@@ -1,4 +1,4 @@
-
+import { STAGES } from "../data/algoquest/stages";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -7,7 +7,9 @@ import {
   Clock,
   Sparkles,
   X,
+  Star,
 } from "lucide-react";
+import StageSelection from "../components/algoquest/interface/StageSelection";
 
 // AUDIO SYSTEM
 import { useGameAudio } from "../hooks/useGameAudio";
@@ -23,6 +25,20 @@ import PlayerProfile from "../components/algoquest/interface/PlayerProfile";
 
 import "./AlgoQuest.css";
 
+import { ArrowLeft, Lock } from "lucide-react";
+import { REALMS } from "../data/algoquest/realms";
+import type { RealmId } from "../types/algoquest";
+import NPCDialogue from "../components/algoquest/interface/NPCDialogue";
+
+import { NPCS } from "../data/algoquest/npcs";
+import {
+  DIALOGUES,
+  getNPCStartingDialogue,
+} from "../data/algoquest/dialogues";
+
+import type { DialogueOption } from "../types/algoquest";
+
+import { useGameStore } from "../store/algoquest/gameStore";
 // ======================================================
 // QUEST DATA
 // TODO: Move quest definitions into a separate data file.
@@ -51,6 +67,7 @@ const quests = [
   },
 ];
 
+
 // ======================================================
 // MAIN GAME PAGE
 // ======================================================
@@ -59,47 +76,174 @@ function AlgoQuest() {
   // ----------------------------------------------------
   // GAME STATE
   // ----------------------------------------------------
+  
+const [showStageMap, setShowStageMap] = useState(false);
+
+const currentStageId = useGameStore(
+  (state) => state.currentStageId
+);
 
   const [activeTab, setActiveTab] = useState<QuestTab>("world");
 
   const [selectedWorld, setSelectedWorld] = useState<string | null>(null);
 
   const [completedQuests, setCompletedQuests] = useState<string[]>([]);
+  const [activeNPCId, setActiveNPCId] = useState<string | null>(null);
 
+const [activeDialogueId, setActiveDialogueId] = useState<string | null>(null);
+
+const [interactionMessage, setInteractionMessage] = useState<string | null>(null);
   // TODO: Replace temporary player data with persistent
   // player progression using Zustand / backend storage.
-  const [player] = useState({
-    level: 1,
-    xp: 250,
-    coins: 120,
-    streak: 1,
-  });
+  const player = useGameStore((state) => state.player);
+const [viewMode, setViewMode] = useState<"hub" | "realm">("hub");
 
+const currentRealmId = useGameStore(
+  (state) => state.currentRealmId
+);
+
+const selectRealm = useGameStore(
+  (state) => state.selectRealm
+);
+
+const selectedRealm = selectedWorld
+  ? REALMS.find((realm) => {
+      const worldMap: Record<string, RealmId> = {
+        Arrays: "kingdom-of-arrays",
+        Sorting: "sorting-wilds",
+        Trees: "titan-highlands",
+        Graphs: "quantum-frontier",
+      };
+
+      return realm.id === worldMap[selectedWorld];
+    })
+  : undefined;
   // ----------------------------------------------------
   // CENTRAL AUDIO CONTROLLER
   // ----------------------------------------------------
 
   const gameAudio = useGameAudio();
 
+  const activeNPC =
+  NPCS.find((npc) => npc.id === activeNPCId) ?? null;
+
+const activeDialogue =
+  DIALOGUES.find(
+    (dialogue) => dialogue.id === activeDialogueId
+  ) ?? null;
+
+function handleNPCInteract(npcId: string) {
+  const npc = NPCS.find((item) => item.id === npcId);
+
+  if (!npc) return;
+
+  const startingDialogue = getNPCStartingDialogue(npcId);
+
+  if (!startingDialogue) return;
+
+  gameAudio.playSound("click");
+
+  setActiveNPCId(npcId);
+  setActiveDialogueId(startingDialogue.id);
+  setInteractionMessage(null);
+}
+
+function handleDialogueOption(option: DialogueOption) {
+  if (option.nextDialogueId) {
+    setActiveDialogueId(option.nextDialogueId);
+    return;
+  }
+
+  if (option.action === "accept-quest" && activeNPC) {
+    const store = useGameStore.getState();
+
+    const questId = activeNPC.questIds?.find(
+      (id) =>
+        !store.acceptedQuestIds.includes(id) &&
+        !store.player.completedQuestIds.includes(id)
+    );
+
+    if (questId) {
+      store.acceptQuest(questId);
+
+      setInteractionMessage(
+        "Quest accepted! Check your quest journal."
+      );
+    } else {
+      setInteractionMessage(
+        "You have no new quests available from this character."
+      );
+    }
+
+    gameAudio.playSound("questComplete");
+    return;
+  }
+
+  if (option.action === "show-hint") {
+    if (activeNPC?.id === "elder-aldric") {
+      setActiveDialogueId("aldric-quest-hint");
+    } else {
+      setInteractionMessage("Ask your mentor for guidance.");
+    }
+
+    return;
+  }
+
+  if (option.action === "open-shop") {
+    setInteractionMessage(
+      "The merchant shop will be available in a future update."
+    );
+  }
+}
+function handleStartStage() {
+  gameAudio.playSound("click");
+  setShowStageMap(false);
+  setActiveTab("world");
+}
+function handleCloseDialogue() {
+  setActiveNPCId(null);
+  setActiveDialogueId(null);
+  setInteractionMessage(null);
+}
   // ----------------------------------------------------
   // WORLD SELECTION
   // ----------------------------------------------------
 
   function handleWorldSelect(world: string) {
-    gameAudio.playSound("portal");
+  gameAudio.playSound("portal");
+  setSelectedWorld(world);
+}
 
-    setSelectedWorld(world);
+function handleEnterRealm() {
+  if (!selectedRealm) return;
 
-    // TODO: Future world-specific audio:
-    // gameAudio.changeMusic(world);
-    //
-    // Example:
-    // Arrays -> ancient fantasy soundtrack
-    // Sorting -> energetic orchestral soundtrack
-    // Trees -> mysterious forest ambience
-    // Graphs -> atmospheric exploration soundtrack
+  // These environments have not been built yet.
+  const availableRealms: RealmId[] = [
+    "kingdom-of-arrays",
+    "sorting-wilds",
+    "cyber-nexus",
+  ];
+
+  if (!availableRealms.includes(selectedRealm.id)) {
+    return;
   }
 
+  const success = selectRealm(selectedRealm.id);
+
+  if (!success) return;
+
+  gameAudio.playSound("portal");
+
+  setSelectedWorld(null);
+  setViewMode("realm");
+  setActiveTab("world");
+}
+
+function handleReturnToHub() {
+  gameAudio.playSound("portal");
+  setViewMode("hub");
+  setActiveTab("world");
+}
   // ----------------------------------------------------
   // QUEST COMPLETION
   // ----------------------------------------------------
@@ -146,7 +290,12 @@ function AlgoQuest() {
           ================================================ */}
 
       <div className="aq-world-background">
-        <QuestWorld onSelectWorld={handleWorldSelect} />
+  <QuestWorld
+  currentRealmId={currentRealmId}
+  viewMode={viewMode}
+  onSelectWorld={handleWorldSelect}
+  onNPCInteract={handleNPCInteract}
+/>
       </div>
 
       {/* ================================================
@@ -164,6 +313,7 @@ function AlgoQuest() {
         toggleMusic={gameAudio.toggleMusic}
         toggleMute={gameAudio.toggleMute}
       />
+      
 
       {/* TODO: Add a compact audio status indicator
           showing the currently playing soundtrack. */}
@@ -178,7 +328,7 @@ function AlgoQuest() {
         level={player.level}
         xp={player.xp}
         coins={player.coins}
-        streak={player.streak}
+        streak={1}
       />
 
       {/* ================================================
@@ -195,41 +345,73 @@ function AlgoQuest() {
           ================================================ */}
 
       <div className="aq-main-content">
+        {viewMode === "realm" && activeTab === "world" && (
+  <motion.div
+    className="aq-stage-launch"
+    initial={{ opacity: 0, y: 15 }}
+    animate={{ opacity: 1, y: 0 }}
+  >
+    <div>
+      <span>YOUR CURRENT ADVENTURE</span>
+      <strong>
+        {currentStageId
+          ? STAGES.find((stage) => stage.id === currentStageId)?.name ??
+            "No stage selected"
+          : "Choose your first stage"}
+      </strong>
+    </div>
 
+    <button onClick={() => setShowStageMap(true)}>
+      <Star size={17} />
+      {currentStageId ? "STAGE MAP" : "EXPLORE STAGES"}
+    </button>
+  </motion.div>
+)}
+          {viewMode === "realm" && (
+  <motion.button
+    className="aq-return-hub"
+    initial={{ opacity: 0, x: -15 }}
+    animate={{ opacity: 1, x: 0 }}
+    onClick={handleReturnToHub}
+  >
+    <ArrowLeft size={17} />
+    RETURN TO HUB
+  </motion.button>
+)}
         <AnimatePresence mode="wait">
 
           {/* --------------------------------------------
               WORLD EXPLORATION
               -------------------------------------------- */}
 
-          {activeTab === "world" && (
-            <motion.div
-              key="world"
-              className="aq-world-heading"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              <span className="aq-location-label">
-                <Sparkles size={14} />
-                THE KNOWN UNIVERSE
-              </span>
+  {activeTab === "world" && viewMode === "hub" && (
+  <motion.div
+    key="world"
+    className="aq-world-heading"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    exit={{ opacity: 0, y: -10 }}
+  >
+    <span className="aq-location-label">
+      <Sparkles size={14} />
+      THE KNOWN UNIVERSE
+    </span>
 
-              <h1>
-                Choose Your <span>Destiny.</span>
-              </h1>
+    <h1>
+      Choose Your <span>Destiny.</span>
+    </h1>
 
-              <p>
-                Ancient knowledge lies scattered across these realms.
-                Explore, conquer challenges and become a master.
-              </p>
+    <p>
+      Ancient knowledge lies scattered across these realms.
+      Explore, conquer challenges and become a master.
+    </p>
 
-              <div className="aq-explore-hint">
-                <span className="aq-hint-dot" />
-                DRAG TO EXPLORE · SCROLL TO ZOOM · SELECT A PORTAL
-              </div>
-            </motion.div>
-          )}
+    <div className="aq-explore-hint">
+      <span className="aq-hint-dot" />
+      DRAG TO EXPLORE · SCROLL TO ZOOM · SELECT A PORTAL
+    </div>
+  </motion.div>
+)}
 
           {/* --------------------------------------------
               QUEST JOURNAL
@@ -456,80 +638,151 @@ function AlgoQuest() {
 
       </div>
 
-      {/* ================================================
-          WORLD DISCOVERY MODAL
-          ================================================ */}
+     
+{/* REALM INFORMATION MODAL */}
 
-      <AnimatePresence>
+<AnimatePresence>
+  {selectedWorld && selectedRealm && (
+    <motion.div
+      className="aq-world-modal-backdrop"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={() => setSelectedWorld(null)}
+    >
+      <motion.div
+        className="aq-world-modal"
+        initial={{ scale: 0.8, y: 25 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.8, y: 25 }}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="aq-modal-close"
+          onClick={() => setSelectedWorld(null)}
+        >
+          <X size={19} />
+        </button>
 
-        {selectedWorld && (
-          <motion.div
-            className="aq-world-modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedWorld(null)}
-          >
+        <Sparkles size={30} />
 
-            <motion.div
-              className="aq-world-modal"
-              initial={{ scale: 0.8, y: 25 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.8, y: 25 }}
-              onClick={(event) => event.stopPropagation()}
-            >
+        <span>REALM GATEWAY</span>
 
-              <button
-                className="aq-modal-close"
-                onClick={() => {
-                  gameAudio.playSound("click");
-                  setSelectedWorld(null);
-                }}
-              >
-                <X size={19} />
-              </button>
+        <h2>{selectedRealm.name}</h2>
 
-              <Sparkles size={30} />
+        <p>{selectedRealm.description}</p>
 
-              <span>REALM DISCOVERED</span>
+        <div className="aq-realm-details">
+          <p>
+            <strong>Difficulty:</strong>{" "}
+            {selectedRealm.difficulty.toUpperCase()}
+          </p>
 
-              <h2>{selectedWorld}</h2>
+          <p>
+            <strong>Required level:</strong>{" "}
+            {selectedRealm.requiredLevel}
+          </p>
 
-              <p>
-                This realm is waiting to be explored. Your next adventure
-                begins here.
-              </p>
+          <p>
+            <strong>Topics:</strong>{" "}
+            {selectedRealm.topics.join(", ")}
+          </p>
+        </div>
+
+        {(() => {
+          const availableRealms: RealmId[] = [
+            "kingdom-of-arrays",
+            "sorting-wilds",
+            "cyber-nexus",
+          ];
+
+          const environmentReady = availableRealms.includes(
+            selectedRealm.id
+          );
+
+          const unlocked =
+            player.unlockedRealmIds.includes(selectedRealm.id) ||
+            player.level >= selectedRealm.requiredLevel;
+
+          const canEnter = environmentReady && unlocked;
+
+          return (
+            <>
+              {!environmentReady && (
+                <p className="aq-realm-locked">
+                  This realm is still under construction.
+                </p>
+              )}
+
+              {!unlocked && environmentReady && (
+                <p className="aq-realm-locked">
+                  <Lock size={15} />
+                  Reach level {selectedRealm.requiredLevel} to unlock.
+                </p>
+              )}
 
               <button
                 className="aq-enter-button"
-                onClick={() => {
-                  gameAudio.playSound("click");
-
-                  setSelectedWorld(null);
-                  setActiveTab("quests");
-                }}
+                disabled={!canEnter}
+                onClick={handleEnterRealm}
               >
-                VIEW QUESTS <ArrowUpRight size={17} />
+                {canEnter ? (
+                  <>
+                    ENTER REALM <ArrowUpRight size={17} />
+                  </>
+                ) : (
+                  <>
+                    {environmentReady ? "REALM LOCKED" : "COMING SOON"}
+                    <Lock size={16} />
+                  </>
+                )}
               </button>
+            </>
+          );
+        })()}
+      </motion.div>
+    </motion.div>
+  )}
+</AnimatePresence>
+<AnimatePresence>
+  {showStageMap && (
+    <StageSelection
+      realmId={currentRealmId}
+      onClose={() => setShowStageMap(false)}
+      onStartStage={handleStartStage}
+    />
+  )}
+</AnimatePresence>
+{/* NPC DIALOGUE SYSTEM */}
 
-              {/* TODO: Replace this modal with a complete
-                  realm information screen.
-                  Future additions:
-                  - Realm difficulty
-                  - Available challenges
-                  - Completion percentage
-                  - Realm-specific soundtrack
-                  - Unlock requirements
-                  - Enter realm / travel animation
-              */}
+<NPCDialogue
+  npc={activeNPC}
+  dialogue={activeDialogue}
+  onOptionSelect={handleDialogueOption}
+  onClose={handleCloseDialogue}
+/>
 
-            </motion.div>
-
-          </motion.div>
-        )}
-
-      </AnimatePresence>
-
+{interactionMessage && activeNPC && (
+  <motion.div
+    initial={{ opacity: 0, y: 10 }}
+    animate={{ opacity: 1, y: 0 }}
+    style={{
+      position: "fixed",
+      bottom: 25,
+      left: "50%",
+      transform: "translateX(-50%)",
+      zIndex: 1100,
+      padding: "13px 22px",
+      background: "#21183d",
+      border: "1px solid #9870df",
+      borderRadius: 10,
+      color: "#ffffff",
+      fontSize: 13,
+    }}
+  >
+    {interactionMessage}
+  </motion.div>
+)}
     </main>
   );
 }

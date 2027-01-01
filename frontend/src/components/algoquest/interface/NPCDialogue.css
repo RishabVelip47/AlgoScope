@@ -1,0 +1,194 @@
+
+.npc-dialogue-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 30px;
+  background: rgba(3, 4, 15, 0.48);
+  backdrop-filter: blur(5px);
+}
+
+.npc-dialogue-panel {
+  position: relative;
+  width: min(650px, 100%);
+  padding: 26px;
+  color: #f3efff;
+  background: linear-gradient(145deg, #17152d, #0b1020);
+  border: 1px solid rgba(172, 139, 255, 0.4);
+  border-radius: 18px;
+  box-shadow:
+    0 20px 80px rgba(0, 0, 0, 0.6),
+    0 0 35px rgba(133, 91, 255, 0.12);
+}
+
+.npc-dialogue-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #aaa5c5;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.npc-dialogue-close:hover {
+  color: white;
+  background: rgba(165, 126, 255, 0.2);
+}
+
+.npc-dialogue-character {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.npc-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  color: #f1e8ff;
+  background: linear-gradient(145deg, #7854b9, #25204d);
+  border: 1px solid rgba(201, 172, 255, 0.6);
+  border-radius: 16px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.npc-avatar-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(255, 255, 255, 0.2),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.npc-character-role {
+  color: #b69aff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.npc-character-info h2 {
+  margin: 5px 0;
+  color: #fff;
+  font-size: 23px;
+}
+
+.npc-character-info p {
+  margin: 0;
+  color: #9d9ab5;
+  font-size: 13px;
+}
+
+.npc-dialogue-divider {
+  height: 1px;
+  margin: 22px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(172, 139, 255, 0.5),
+    transparent
+  );
+}
+
+.npc-dialogue-heading,
+.npc-options-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b69aff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.npc-dialogue-text {
+  min-height: 65px;
+  margin: 15px 0 22px;
+  color: #ded9f1;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.npc-dialogue-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.npc-dialogue-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 15px;
+  color: #e9e3ff;
+  text-align: left;
+  background: rgba(143, 109, 221, 0.08);
+  border: 1px solid rgba(170, 140, 255, 0.19);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.npc-dialogue-option:hover {
+  background: rgba(143, 109, 221, 0.2);
+  border-color: rgba(190, 158, 255, 0.6);
+}
+
+.npc-dialogue-option svg {
+  color: #ad8aff;
+}
+
+.npc-options-heading {
+  margin-bottom: 12px;
+}
+
+.npc-dialogue-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22px;
+  padding-top: 14px;
+  color: #716d8c;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 600px) {
+  .npc-dialogue-overlay {
+    padding: 12px;
+  }
+
+  .npc-dialogue-panel {
+    padding: 20px;
+  }
+
+  .npc-avatar {
+    width: 60px;
+    height: 60px;
+  }
+
+  .npc-character-info h2 {
+    font-size: 19px;
+  }
+}

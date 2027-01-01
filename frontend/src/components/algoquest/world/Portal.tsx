@@ -1,3 +1,4 @@
+
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
@@ -25,20 +26,42 @@ export default function Portal({
     }
 
     if (coreRef.current) {
-      const pulse = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.08;
+      const pulse =
+        1 + Math.sin(state.clock.elapsedTime * 2) * 0.08;
+
       coreRef.current.scale.set(pulse, pulse, pulse);
     }
   });
 
+  function handleClick(event: {
+    stopPropagation: () => void;
+  }) {
+    event.stopPropagation();
+    onClick?.();
+  }
+
   return (
     <group position={position}>
+      {/* LARGE INVISIBLE CLICK TARGET */}
+      <mesh
+        rotation={[Math.PI / 2, 0, 0]}
+        position={[0, 0, 0.04]}
+        onClick={handleClick}
+      >
+        <circleGeometry args={[1.4, 64]} />
+        <meshBasicMaterial
+          transparent
+          opacity={0}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* ANIMATED PORTAL RINGS */}
       <group ref={groupRef}>
         <mesh
           rotation={[Math.PI / 2, 0, 0]}
-          onClick={(event) => {
-            event.stopPropagation();
-            onClick?.();
-          }}
+          onClick={handleClick}
         >
           <torusGeometry args={[1.15, 0.075, 16, 80]} />
           <meshStandardMaterial
@@ -50,25 +73,39 @@ export default function Portal({
           />
         </mesh>
 
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <mesh
+          rotation={[Math.PI / 2, 0, 0]}
+          onClick={handleClick}
+        >
           <torusGeometry args={[0.92, 0.025, 12, 80]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
       </group>
 
-     <mesh
-  ref={coreRef}
-  rotation={[Math.PI / 2, 0, 0]}
->
-  <circleGeometry args={[0.85, 64]} />
+      {/* PORTAL ENERGY CORE */}
+      <mesh
+        ref={coreRef}
+        rotation={[Math.PI / 2, 0, 0]}
+        onClick={handleClick}
+      >
+        <circleGeometry args={[0.85, 64]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={0.35}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
       </mesh>
 
+      {/* GLOW */}
       <pointLight
         color={color}
         intensity={3}
         distance={5}
       />
 
+      {/* PORTAL NAME */}
       <Text
         position={[0, 1.65, 0]}
         fontSize={0.27}

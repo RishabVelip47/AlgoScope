@@ -1,6 +1,6 @@
 
 import { create } from "zustand";
-
+import { STAGES } from "../../data/algoquest/stages";
 import type {
   PlayerProgress,
   RealmId,
@@ -24,6 +24,8 @@ interface GameStore {
   // Player actions
   addXP: (amount: number) => void;
   addCoins: (amount: number) => void;
+
+  acceptedQuestIds: string[];
 
   // Realm actions
   selectRealm: (realmId: RealmId) => boolean;
@@ -68,7 +70,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   currentRealmId: "kingdom-of-arrays",
   currentStageId: null,
-
+  acceptedQuestIds: [],
   unlockedStageIds: initialStages,
   completedRealmIds: [],
 
@@ -109,26 +111,45 @@ export const useGameStore = create<GameStore>((set, get) => ({
   // REALM MANAGEMENT
   // =====================================
 
-  selectRealm: (realmId) => {
-    const state = get();
+  
+selectRealm: (realmId) => {
+  const state = get();
 
-    if (!state.player.unlockedRealmIds.includes(realmId)) {
-      return false;
-    }
+  const realm = REALMS.find((item) => item.id === realmId);
 
-    set({
+  if (!realm) return false;
+
+  const alreadyUnlocked =
+    state.player.unlockedRealmIds.includes(realmId);
+
+  const meetsLevelRequirement =
+    state.player.level >= realm.requiredLevel;
+
+  // Prevent entering locked realms.
+  if (!alreadyUnlocked && !meetsLevelRequirement) {
+    return false;
+  }
+
+  set({
+    currentRealmId: realmId,
+    currentStageId: null,
+
+    player: {
+      ...state.player,
+
       currentRealmId: realmId,
       currentStageId: null,
 
-      player: {
-        ...state.player,
-        currentRealmId: realmId,
-        currentStageId: null,
-      },
-    });
+      // Automatically unlock when the required level is reached.
+      unlockedRealmIds: alreadyUnlocked
+        ? state.player.unlockedRealmIds
+        : [...state.player.unlockedRealmIds, realmId],
+    },
+  });
 
-    return true;
-  },
+  return true;
+},
+
 
   unlockRealm: (realmId) => {
     set((state) => {
@@ -231,56 +252,92 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
   },
 
-  completeStage: (stageId) => {
-    set((state) => {
-      if (state.player.completedStageIds.includes(stageId)) {
-        return state;
-      }
+  
+completeStage: (stageId) => {
+  const state = get();
 
-      const realm = REALMS.find((item) =>
-        item.stages.includes(stageId)
-      );
+  // Prevent duplicate completion and rewards.
+  if (state.player.completedStageIds.includes(stageId)) {
+    return;
+  }
 
-      if (!realm) return state;
+  const stage = STAGES.find((item) => item.id === stageId);
 
-      const stageIndex = realm.stages.indexOf(stageId);
-      const nextStageId = realm.stages[stageIndex + 1];
+  if (!stage) return;
 
-      return {
-        player: {
-          ...state.player,
-          completedStageIds: [
-            ...state.player.completedStageIds,
-            stageId,
-          ],
-        },
+  // All quests in this stage must be completed first.
+  const allQuestsCompleted = stage.questIds.every((questId) =>
+    state.player.completedQuestIds.includes(questId)
+  );
 
-        unlockedStageIds: nextStageId
-          ? Array.from(
-              new Set([
-                ...state.unlockedStageIds,
-                nextStageId,
-              ])
-            )
-          : state.unlockedStageIds,
-      };
-    });
-  },
+  if (!allQuestsCompleted) return;
+
+  const realm = REALMS.find((item) =>
+    item.stages.includes(stageId)
+  );
+
+  if (!realm) return;
+
+  const stageIndex = realm.stages.indexOf(stageId);
+  const nextStageId = realm.stages[stageIndex + 1];
+
+  const totalXP = state.player.xp + stage.reward.xp;
+
+  set({
+    player: {
+      ...state.player,
+      xp: totalXP,
+      level: Math.floor(totalXP / 1000) + 1,
+      coins: state.player.coins + stage.reward.coins,
+
+      completedStageIds: [
+        ...state.player.completedStageIds,
+        stageId,
+      ],
+
+      unlockedRealmIds: stage.reward.unlockRealmId
+        ? Array.from(
+            new Set([
+              ...state.player.unlockedRealmIds,
+              stage.reward.unlockRealmId,
+            ])
+          )
+        : state.player.unlockedRealmIds,
+    },
+
+    unlockedStageIds: nextStageId
+      ? Array.from(
+          new Set([
+            ...state.unlockedStageIds,
+            nextStageId,
+          ])
+        )
+      : state.unlockedStageIds,
+  });
+},
+
 
   // =====================================
   // QUEST MANAGEMENT
   // =====================================
-
+  
   acceptQuest: (questId) => {
-    set((state) => {
-      if (state.player.completedQuestIds.includes(questId)) {
-        return state;
-      }
-
+  set((state) => {
+    if (
+      state.acceptedQuestIds.includes(questId) ||
+      state.player.completedQuestIds.includes(questId)
+    ) {
       return state;
-    });
-  },
+    }
 
+    return {
+      acceptedQuestIds: [
+        ...state.acceptedQuestIds,
+        questId,
+      ],
+    };
+  });
+},
   completeQuest: (questId, reward) => {
     const state = get();
 
@@ -349,7 +406,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
       currentRealmId: "kingdom-of-arrays",
       currentStageId: null,
-
+      acceptedQuestIds: [],
       unlockedStageIds: [...initialStages],
       completedRealmIds: [],
     });
